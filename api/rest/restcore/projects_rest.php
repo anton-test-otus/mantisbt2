@@ -39,6 +39,8 @@ $g_app->group('/projects', function() use ( $g_app ) {
 	$g_app->post( '/', 'rest_project_add' );
 	$g_app->patch( '/{id}', 'rest_project_update' );
 	$g_app->patch( '/{id}/', 'rest_project_update' );
+	$g_app->patch( '/{id}/state', 'rest_project_view_state_update' );
+	$g_app->patch( '/{id}/state/', 'rest_project_view_state_update' );
 
 	$g_app->delete( '/{id}', 'rest_project_delete' );
 	$g_app->delete( '/{id}/', 'rest_project_delete' );
@@ -560,6 +562,46 @@ function rest_project_update( \Slim\Http\Request $p_request, \Slim\Http\Response
 	$t_project_id = $t_result['project']['id'];
 
 	return $p_response->withStatus( HTTP_STATUS_SUCCESS, "Project with id $t_project_id Updated" )
+		->withJson( array( 'project' => $t_result['project'] ) );
+}
+
+/**
+ * A method to update a project's view state.
+ *
+ * @param \Slim\Http\Request  $p_request  The request.
+ * @param \Slim\Http\Response $p_response The response.
+ * @param array               $p_args     Arguments
+ *
+ * @return \Slim\Http\Response The augmented response.
+ */
+function rest_project_view_state_update( \Slim\Http\Request $p_request, \Slim\Http\Response $p_response, array $p_args ) {
+	$t_project_id = $p_args['id'] ?? $p_request->getParam( 'id' );
+	if( is_blank( $t_project_id ) ) {
+		return $p_response->withStatus( HTTP_STATUS_BAD_REQUEST, "Mandatory field 'id' is missing." );
+	}
+
+	$t_project_id = (int)$t_project_id;
+
+	$t_payload = $p_request->getParsedBody();
+	if( !$t_payload ) {
+		return $p_response->withStatus( HTTP_STATUS_BAD_REQUEST, "Invalid request body or format" );
+	}
+
+	$t_data = array(
+		'query' => array(
+			'id' => $t_project_id,
+		),
+		'payload' => $t_payload,
+		'options' => array(
+			'return_project' => true,
+		),
+	);
+
+	$t_command = new ProjectViewStateUpdateCommand( $t_data );
+	$t_result = $t_command->execute();
+	$t_project_id = $t_result['project']['id'];
+
+	return $p_response->withStatus( HTTP_STATUS_SUCCESS, "Project with id $t_project_id view state updated" )
 		->withJson( array( 'project' => $t_result['project'] ) );
 }
 

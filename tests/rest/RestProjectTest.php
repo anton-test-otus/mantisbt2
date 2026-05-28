@@ -269,6 +269,105 @@ class RestProjectTest extends RestBase
 		);
 	}
 
+	/**
+	 * Testing Project view_state update via PATCH /projects/{id}/state.
+	 *
+	 * @return void
+	 */
+	public function testUpdateProjectViewState() : void {
+		$t_project = $this->createProject();
+		$this->deleteProjectAfterRun( $t_project->id );
+
+		$t_data = array(
+			'view_state' => array( 'name' => 'private' ),
+		);
+		$t_response = $this->builder()->patch(
+			$this->getEndpoint( $t_project->id ) . 'state',
+			$t_data
+		)->send();
+		$this->assertEquals( HTTP_STATUS_SUCCESS, $t_response->getStatusCode(),
+			'Failed updating project view_state'
+		);
+
+		$t_body = json_decode( $t_response->getBody() );
+		$this->assertEquals( 'private', $t_body->project->view_state->name,
+			'Project view_state should be private'
+		);
+
+		$t_data = array(
+			'view_state' => array( 'name' => 'public' ),
+		);
+		$t_response = $this->builder()->patch(
+			$this->getEndpoint( $t_project->id ) . 'state',
+			$t_data
+		)->send();
+		$this->assertEquals( HTTP_STATUS_SUCCESS, $t_response->getStatusCode() );
+		$t_body = json_decode( $t_response->getBody() );
+		$this->assertEquals( 'public', $t_body->project->view_state->name,
+			'Project view_state should be public'
+		);
+	}
+
+	/**
+	 * Negative cases for PATCH /projects/{id}/state.
+	 *
+	 * @return void
+	 */
+	public function testUpdateProjectViewStateValidation() : void {
+		$t_project = $this->createProject();
+		$this->deleteProjectAfterRun( $t_project->id );
+
+		$t_response = $this->builder()->patch(
+			$this->getEndpoint( $t_project->id ) . 'state',
+			array()
+		)->send();
+		$this->assertEquals( HTTP_STATUS_BAD_REQUEST, $t_response->getStatusCode(),
+			'Missing view_state should fail'
+		);
+
+		$t_project_id = 99999;
+		while( project_exists( $t_project_id ) ) {
+			$t_project_id++;
+		}
+		$t_response = $this->builder()->patch(
+			$this->getEndpoint( $t_project_id ) . 'state',
+			array( 'view_state' => array( 'name' => 'public' ) )
+		)->send();
+		$this->assertEquals( HTTP_STATUS_NOT_FOUND, $t_response->getStatusCode(),
+			'Non-existing project should return not found'
+		);
+	}
+
+	/**
+	 * Anonymous user cannot update project view_state.
+	 *
+	 * @return void
+	 */
+	public function testUpdateProjectViewStateAnonymous() : void {
+		$this->skipTestIfAnonymousDisabled();
+
+		$t_project = $this->createProject();
+		$this->deleteProjectAfterRun( $t_project->id );
+
+		$t_data = array(
+			'view_state' => array( 'name' => 'private' ),
+		);
+		$t_response = $this->builder()->patch(
+			$this->getEndpoint( $t_project->id ) . 'state',
+			$t_data
+		)->anonymous()->send();
+		$this->assertEquals( HTTP_STATUS_FORBIDDEN, $t_response->getStatusCode(),
+			'Anonymous users cannot update project view_state'
+		);
+
+		$t_response = $this->builder()->get( $this->getEndpoint( $t_project->id ) )->send();
+		$this->assertEquals( HTTP_STATUS_SUCCESS, $t_response->getStatusCode() );
+		$t_project_info = json_decode( $t_response->getBody() )->projects[0];
+		$this->assertEquals( 'public', $t_project_info->view_state->name,
+			'Project view_state should remain unchanged'
+		);
+	}
+
 	public function tearDown(): void {
 		parent::tearDown();
 

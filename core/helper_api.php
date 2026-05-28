@@ -131,20 +131,24 @@ function get_status_color( $p_status, $p_user = null, $p_project = null, $p_defa
 }
 
 /**
- * get the status percentages
- * @return array key is the status value, value is the percentage of bugs for the status
+ * Get status percentages for issues in the scope of the specified project and user.
+ *
+ * @param integer      $p_project_id A project identifier (or ALL_PROJECTS).
+ * @param integer|null $p_user_id    A user identifier, defaults to current user.
+ *
+ * @return array Key is the status value, value is the percentage of issues for the status.
  */
-function get_percentage_by_status() {
-	$t_project_id = helper_get_current_project();
-	$t_user_id = auth_get_current_user_id();
+function get_percentage_by_status_and_project( $p_project_id, $p_user_id = null ) {
+	if( null === $p_user_id ) {
+		$p_user_id = auth_get_current_user_id();
+	}
 
-	# checking if it's a per project statistic or all projects
-	$t_specific_where = helper_project_specific_where( $t_project_id, $t_user_id );
+	$t_specific_where = helper_project_specific_where( $p_project_id, $p_user_id );
 
 	$t_query = 'SELECT status, COUNT(*) AS num
 				FROM {bug}
 				WHERE ' . $t_specific_where;
-	if( !access_has_project_level( config_get( 'private_bug_threshold' ) ) ) {
+	if( !access_has_project_level( config_get( 'private_bug_threshold' ), $p_project_id, $p_user_id ) ) {
 		$t_query .= ' AND view_state < ' . VS_PRIVATE;
 	}
 	$t_query .= ' GROUP BY status';
@@ -155,12 +159,28 @@ function get_percentage_by_status() {
 	while( $t_row = db_fetch_array( $t_result ) ) {
 		$t_status_count_array[$t_row['status']] = $t_row['num'];
 	}
+
 	$t_bug_count = array_sum( $t_status_count_array );
-	foreach( $t_status_count_array as $t_status=>$t_value ) {
+	if( $t_bug_count == 0 ) {
+		return $t_status_count_array;
+	}
+
+	foreach( $t_status_count_array as $t_status => $t_value ) {
 		$t_status_count_array[$t_status] = round( ( $t_value / $t_bug_count ) * 100 );
 	}
 
 	return $t_status_count_array;
+}
+
+/**
+ * get the status percentages
+ * @return array key is the status value, value is the percentage of bugs for the status
+ */
+function get_percentage_by_status() {
+	return get_percentage_by_status_and_project(
+		helper_get_current_project(),
+		auth_get_current_user_id()
+	);
 }
 
 /**
