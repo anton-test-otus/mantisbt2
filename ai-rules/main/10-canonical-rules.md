@@ -28,6 +28,7 @@ Cursor rules and any other AI tool instructions should be derived from this file
 
 ### Delivery Expectations
 
+- Follow the response structure in `main/15-response-format.md`.
 - Explain what changed and why.
 - Reference modified file paths.
 - Provide verification steps (tests/checks run or still required).
