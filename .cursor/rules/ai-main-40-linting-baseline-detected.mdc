@@ -112,9 +112,13 @@ canonical linting rules (without introducing speculative standards).
    - legacy files (compatibility mode),
    - new files/modules (stricter mode).
 
-## Open items before final lint rule lock
+## Lint rule decisions (resolved)
 
-- Confirm whether we keep tabs as canonical indentation for legacy PHP/JS.
-- Decide if new PHP code should require short arrays `[]` only.
-- Decide JSHint-only vs ESLint migration path for custom JS.
-- Select authoritative breakpoint set for new CSS contributions.
+| Topic | Decision |
+|-------|----------|
+| **Indentation** | Tabs remain canonical for PHP and project-authored JS. Match the indentation of the file being edited. |
+| **PHP arrays** | New files and substantial new blocks in `core/commands/`, `tests/`, and REST handlers use short array syntax `[]`. Do not mass-convert legacy `array(...)` in untouched files. |
+| **JavaScript tooling** | JSHint-compatible style for custom code under `js/` and maintained plugin JS; keep existing `/* jshint esversion: N */` pragmas. No ESLint migration unless a dedicated initiative adds config and CI. |
+| **CSS breakpoints** | Authoritative set for new media queries: Bootstrap 3 core (`768`, `992`, `1200`) plus existing project cutoffs already in repo (`991`, `767`, `479`, `480`, `320`, `240`, `319`, `360`, `540`, `550`, `600`, `1199`). Do not introduce new arbitrary widths without justification. |
+
+Phased rollout unchanged: warnings first on touched files, blocking gates only after baseline cleanup.

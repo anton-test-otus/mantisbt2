@@ -33,6 +33,24 @@ Use this when introducing a new command in `core/commands`.
 9. Which existing command is closest and should be used as implementation reference?
 10. What negative tests are mandatory (bad ids, empty fields, forbidden access)?
 
+## Example prompt
+
+> Implement `UserTokenCreateCommand` in `core/commands` to create an API token for a user.
+> Inputs: `query` with `user_id` (optional for “current user” flows), `payload` with token name/description
+> as required by existing user-token APIs. Enforce the same access threshold as the web UI token page.
+> Throw `ClientException` with existing error codes for invalid user id or insufficient access.
+> Wire the command from `rest_user_create_token` and return the new token id in the REST response.
+
+## Readiness criteria
+
+- [ ] `core/commands/<Name>Command.php` extends `Command` and implements `validate()` + `process()` only (no business logic in REST/page callers).
+- [ ] Required `query` / `payload` / `options` fields are parsed in `validate()` using existing helpers (`helper_parse_id`, etc.) where applicable.
+- [ ] Permission checks match the closest existing command or page flow (global vs project threshold documented in the PR or commit message).
+- [ ] `ClientException` is used for client-visible failures; unexpected failures are not swallowed.
+- [ ] `process()` returns a structured array (id, object, or empty) consistent with callers; side effects (events, history, notifications) match neighboring commands.
+- [ ] At least one caller is wired (REST handler, action page, or internal flow) and uses `new XxxCommand( $t_data )->execute()`.
+- [ ] Negative paths are identified: bad ids, empty required fields, forbidden user — with tests or an explicit test follow-up ticket.
+
 ## Command Authoring Checklist
 
 1. Create `core/commands/<Name>Command.php` extending `Command`.

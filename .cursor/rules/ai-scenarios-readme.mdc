@@ -3,9 +3,9 @@ description: Scenario playbooks for common implementation tasks
 alwaysApply: true
 ---
 
-# Cursor Adapter: scenarios/README.md
+# Cursor Adapter: ai-rules/scenarios/README.md
 
-Source: `scenarios/README.md`
+Source: `ai-rules/scenarios/README.md`
 
 ## Activation
 
@@ -14,6 +14,11 @@ Use this rule only when the current user request clearly matches this scenario. 
 # Scenarios Decision Map
 
 Use this folder when the request matches a repeatable implementation pattern.
+
+Each scenario file includes:
+
+- **Example prompt** — a realistic user request that should trigger the scenario.
+- **Readiness criteria** — a checklist of observable outcomes before the work is considered done.
 
 ## Which scenario to use
 

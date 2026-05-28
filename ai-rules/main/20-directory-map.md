@@ -35,7 +35,23 @@ This map helps developers and AI agents understand where changes belong.
 - Place reusable test helpers under `tests/core/`.
 - Avoid adding new root-level scripts when a domain folder exists.
 
-## Open Questions
+## Decisions (resolved)
 
-- Which root-level PHP pages are legacy entry points vs actively maintained flows?
-- Should some subdirectories be marked read-only for routine feature work?
+### Root-level PHP entry points
+
+- **Actively maintained UI flows:** root `*_page.php`, `bug_*.php`, `manage_*.php`, `account_*.php`, and similar scripts that render pages or handle form posts. Prefer extending via `core/commands` and existing `core/*_api.php` rather than duplicating business logic in the script.
+- **Integration / API:** new work goes to `api/rest/restcore` and `core/commands`; avoid new root scripts when a domain folder exists.
+- **Legacy but frozen for expansion:** `api/soap/` — maintain for compatibility, do not add endpoints.
+- **Operational / setup:** `admin/install.php`, `admin/schema.php`, upgrade paths — change only for install/upgrade tasks.
+
+### Read-only for routine feature work
+
+| Path | Rationale |
+|------|-----------|
+| `vendor/` | Composer dependencies |
+| `library/` | Bundled third-party code |
+| `docbook/` | Generated or publish-oriented docs (CI ignores on push) |
+| `build/` | Packaging artifacts unless doing a release task |
+| Third-party assets inside `plugins/*` that are not the plugin’s own source | Upstream copies |
+
+Routine features belong in `core/`, `api/rest/`, `tests/`, and touched UI entry scripts — not in the paths above.

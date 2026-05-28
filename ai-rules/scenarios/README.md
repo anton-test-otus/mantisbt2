@@ -2,6 +2,11 @@
 
 Use this folder when the request matches a repeatable implementation pattern.
 
+Each scenario file includes:
+
+- **Example prompt** — a realistic user request that should trigger the scenario.
+- **Readiness criteria** — a checklist of observable outcomes before the work is considered done.
+
 ## Which scenario to use
 
 - Use `create-new-endpoint.md` when adding or extending a REST route in `api/rest/restcore`.

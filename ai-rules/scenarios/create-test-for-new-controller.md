@@ -32,6 +32,22 @@ Use this when adding tests for a newly introduced controller/endpoint handler.
 5. Keep setup explicit and deterministic; avoid hidden coupling with unrelated fixtures.
 6. Add regression tests for tricky edge cases discovered during implementation.
 
+## Example prompt
+
+> Add REST tests for `DELETE /api/rest/filters/{id}` in `tests/rest`, following `RestFiltersTest` style.
+> Cover: successful delete returns `204`; delete of non-existent filter returns `404`; unauthenticated
+> request returns `401` or `403` per existing REST base behavior. Assert response body on errors, not only
+> status code. Clean up created filters in `tearDown()`.
+
+## Readiness criteria
+
+- [ ] Test class lives in the correct suite (`tests/rest` for REST handlers) and extends the established base (`RestBase` or documented equivalent).
+- [ ] Happy-path test asserts HTTP status, and key JSON fields or empty body when contract requires it.
+- [ ] At least two negative tests: invalid/missing input and authorization or not-found (whichever applies to the endpoint).
+- [ ] Fixtures are explicit; created data is removed in `tearDown()` or isolated so tests do not depend on execution order.
+- [ ] No assertion-only-on-status-code for error responses when the API returns a fault message or error object.
+- [ ] Test run instructions are clear (`vendor/bin/phpunit --filter <Class>` or suite name) and the new tests pass locally or in CI.
+
 ## Guardrails
 
 - Do not stop at positive-only tests.

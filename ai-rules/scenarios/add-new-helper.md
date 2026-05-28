@@ -29,6 +29,22 @@ Use this when adding utility logic to `core/helper_api.php` or a helper-adjacent
 9. Which current call sites should migrate to the new helper?
 10. What failure/edge cases must be covered (empty, malformed, out-of-range)?
 
+## Example prompt
+
+> Add `helper_parse_issue_id( $p_issue_id, $p_field_name = 'issue_id' )` in `core/helper_api.php`
+> that accepts a numeric id or issue summary string and returns a positive integer issue id.
+> Throw `ClientException` with `ERROR_INVALID_FIELD_VALUE` for empty, non-numeric, or non-existent issues.
+> Replace duplicate parsing in `IssueRelationshipAddCommand` and the matching REST handler with this helper.
+
+## Readiness criteria
+
+- [ ] Helper name follows `helper_*` convention and lives in `core/helper_api.php` (or an existing helper-adjacent API file if that is the established pattern for the domain).
+- [ ] Docblock documents parameters, return type, and thrown exceptions.
+- [ ] Invalid input throws `ClientException` with an existing error constant (or returns a documented fallback — only if that matches neighboring helpers).
+- [ ] At least one real call site was migrated from duplicated inline parsing; no dead helper left unused.
+- [ ] Behavior is safe for REST and web contexts (no hidden reliance on session unless intentional and documented).
+- [ ] Unit or integration tests cover valid id, invalid id, and empty input (or tests updated in the same change).
+
 ## Helper Authoring Checklist
 
 1. Add helper function with clear docblock and stable naming (`helper_*` where appropriate).

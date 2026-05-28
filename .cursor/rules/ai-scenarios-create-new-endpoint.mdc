@@ -1,11 +1,11 @@
 ---
-description: Scenario playbooks for common implementation tasks
-alwaysApply: true
+description: Scenario — create new REST endpoint
+alwaysApply: false
 ---
 
-# Cursor Adapter: scenarios/create-new-endpoint.md
+# Cursor Adapter: ai-rules/scenarios/create-new-endpoint.md
 
-Source: `scenarios/create-new-endpoint.md`
+Source: `ai-rules/scenarios/create-new-endpoint.md`
 
 ## Activation
 
@@ -44,6 +44,23 @@ Use this when adding a new public REST endpoint under `api/rest/restcore`.
 4. Instantiate and execute command: `new XxxCommand( $t_data )->execute()`.
 5. Return explicit HTTP status and JSON body consistent with neighboring endpoints.
 6. Reuse existing parsing and validation helpers instead of inline ad-hoc validation.
+
+## Example prompt
+
+> Add a REST endpoint `DELETE /api/rest/filters/{id}` that deletes a saved filter by id.
+> Return `204 No Content` on success. Reuse existing filter deletion logic (`mci_filter_delete` or an
+> equivalent command). Map SOAP/API faults to the same HTTP status codes as neighboring filter routes.
+> Do not add a SOAP endpoint. Include negative cases in the test plan (missing id, non-existent filter,
+> access denied).
+
+## Readiness criteria
+
+- [ ] Route is registered in the correct `api/rest/restcore/*_rest.php` group, with and without trailing slash if that group already uses both variants.
+- [ ] Handler is named `rest_<resource>_<action>` and stays thin: builds `$t_data`, delegates to command or existing `mci_*`/`mc_*` API, returns explicit status + JSON (or empty body for `204`).
+- [ ] Happy path returns the agreed status (`204`, `200`, or `201`) and response shape matches neighboring endpoints in the same resource group.
+- [ ] Invalid id, missing required input, not-found, and forbidden cases return documented HTTP statuses (not generic `500` for client errors).
+- [ ] No new SOAP surface was added; business rules live in `core/commands` or reused core APIs, not duplicated in the handler.
+- [ ] At least one REST test (or an agreed manual check) covers success and one mandatory failure path.
 
 ## Guardrails
 

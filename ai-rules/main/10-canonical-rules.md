@@ -66,8 +66,27 @@ Use this format for each new rule:
 - Anti-patterns:
 - Validation:
 
-## Open Questions
+## Decisions (resolved)
 
-- Which directories should be treated as strict no-edit areas by default?
-- What compatibility guarantees are required for plugin APIs?
-- Which checks are mandatory before merge in this project?
+### Default no-edit areas
+
+Treat these as read-only unless the task explicitly targets them:
+
+- `vendor/` and other third-party trees
+- `library/` (bundled external libraries)
+- Minified or vendored front-end bundles under `js/` that are not project-authored
+- `api/soap/` for new features (bugfixes only when requested; no new endpoints per restrictions)
+
+### Plugin API compatibility
+
+- Preserve existing hook names, event names, and callback signatures within a release line.
+- Breaking plugin contract changes require a documented migration note and a major/minor version bump in release notes.
+- Do not move plugin-specific logic into `core/`; extend via hooks/plugins instead.
+
+### Mandatory checks before merge
+
+- GitHub Actions PHPUnit job passes on the CI matrix (PHP 8.1–8.5, `mysqli` and `pgsql`).
+- No new SOAP endpoints; REST or approved non-SOAP surfaces for new API work.
+- Security impact considered per `main/50-restrictions.md` (SQLi, XSS, prompt injection, SSRF).
+- Tests include negative paths when behavior is user-visible or security-sensitive (unless explicitly waived).
+- Image commits stay under 100 KB (manual review until pre-commit hook exists).

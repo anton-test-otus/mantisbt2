@@ -36,7 +36,21 @@ Defines shared vocabulary for architecture and implementation discussions.
 - Fixture - Deterministic test setup data.
 - Migration/Upgrade Step - Schema or compatibility evolution step across versions.
 
-## Open Questions
+## Decisions (resolved)
 
-- Should "Issue" and "Bug" be treated as strict synonyms in docs/rules?
-- Which terms require exact naming in commit messages and PR descriptions?
+### Issue vs Bug
+
+- **Not strict synonyms.** Prefer **Issue** in new docs, rules, REST descriptions, and user-facing copy.
+- **Bug** remains valid in legacy identifiers: table/column names (`bug_*`), root scripts (`bug_report.php`), language keys, and historical comments — do not rename for terminology alone.
+- In AI replies and new PR text, default to *issue* unless quoting code or config that says `bug`.
+
+### Naming in commits and PRs
+
+| Context | Convention |
+|---------|------------|
+| PR title / summary | Name the user-visible resource or route (e.g. `PATCH /projects/{id}/state`, `IssueRelationshipAddCommand`) |
+| Commit subject | Imperative, scoped: area + action (`REST: add filter delete`, `Command: add user token create`) |
+| Required glossary match | None for every term; use entities from this file when they aid clarity |
+| Avoid | Vague subjects (`fix stuff`, `updates`) without area prefix |
+
+Exact database or API field names (`bug_id`, `issue_id`) should match the code being changed, not the preferred UI term.
